@@ -1,0 +1,38 @@
+# 每 3 小时看一次 PulseBar 最新的正式版，有新版就改 cask 并提交；没有就结束。只用仓库自带的 GITHUB_TOKEN。
+# 哪一步失败，cask 都还是旧版本，下次从头再来。
+name: Update PulseBar
+
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 .github/test_update.py
+      - run: python3 .github/update.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # 公开仓库 60 天没有动静，GitHub 会停掉定时任务，所以 45 天没有提交就补一个空提交。
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet; then
+            git commit -qam "PulseBar $(sed -n 's/^  version "\(.*\)"/\1/p' Casks/pulsebar.rb)"
+          elif [ "$(git log -1 --format=%ct)" -lt "$(date -d '45 days ago' +%s)" ]; then
+            git commit -q --allow-empty -m "Keep the scheduled workflow enabled"
+          else
+            exit 0
+          fi
+          git push
