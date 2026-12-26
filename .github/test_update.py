@@ -1,5 +1,5 @@
 """用本机的假 Release 测 update.py：python3 .github/test_update.py"""
-import hashlib, http.server, json, tempfile, threading, unittest, urllib.error
+import hashlib, http.server, json, re, tempfile, threading, unittest, urllib.error
 from pathlib import Path
 
 import update
@@ -8,7 +8,8 @@ DMG = b"disk image"
 NAME = "PulseBar-1.2.3-macos-universal.dmg"
 SUMS = f"{hashlib.sha256(DMG).hexdigest()}  {NAME}\n".encode()
 LATEST = json.dumps({"tag_name": "v1.2.3"}).encode()
-ORIGINAL = update.CASK.read_text()
+# 起点版本写死：真实的 cask 哪天正好是 1.2.3，测试也照样能过。
+ORIGINAL = re.sub(r'version ".*"', 'version "1.0.0"', update.CASK.read_text(), count=1)
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
