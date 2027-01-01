@@ -1,6 +1,6 @@
 cask "pulsebar" do
-  version "0.3.2"
-  sha256 "2b05483806e86b42ab4ae61a4bbad1d1acf2b0ce02737f18acdf665cd7dd102f"
+  version "0.3.3"
+  sha256 "06b2ce5b6fb124a65135cc9f26b392033453081b9f7ad3a7ae0d2cb662cbcc86"
 
   url "https://github.com/eiaao/PulseBar/releases/download/v#{version}/PulseBar-#{version}-macos-universal.dmg"
   name "PulseBar"
